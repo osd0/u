@@ -6,31 +6,8 @@ city: '#city',
 state: '#state', // not autofill-compatible on this page, left alone
 zip: '#zipCode',
 };
-/**
-Fills the AC1 page with Chrome's saved address, the way a person does it:
-click the Street field -> Chrome shows its saved-address suggestion ->
-pick the suggestion -> Chrome fills street, city and ZIP.
 
-The suggestion list is Chrome's own browser UI, not part of the web page,
-so no DOM selector can click it. The suggestion is picked with ArrowDown + Enter,
-which Chrome handles exactly like a mouse click on the suggestion.
-
-Two details make this work under Playwright:
-1. The window must really have focus (page.bringToFront()), or Chrome won't
-show the suggestion list.
-2. Keys go in as raw CDP key events. page.keyboard.press('Enter') sends a keydown
-that carries text; Chrome's suggestion list ignores it and the page gets the
-Enter instead (submitting or doing nothing). A raw keydown is what a physical
-key sends.
-
-Independent: needs only a page (global.page by default) whose context uses a
-Chrome profile that already has a saved address.
-
-@param {{page?: import('playwright').Page, url?: string|null, attempts?: number}} [opts]
-url: pass null to fill on the page that is already open.
-@returns {Promise<{street:string, apartment:string, city:string, state:string, zip:string}>}
-/
-async function fillSavedAddressOnAC1({ page = global.page, url = AC1_URL, attempts = 3 } = {}) {
+async function fillSavedAddressOnACC({ page = global.page, url = ACC_URL, attempts = 3 } = {}) {
 if (!page) throw new Error('No page. Launch a persistent context first (global.page).');
 if (url) await page.goto(url, { waitUntil: 'domcontentloaded' });
 const street = page.locator(SELECTORS.street);
